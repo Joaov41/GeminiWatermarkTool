@@ -10,7 +10,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 # =============================================================================
 
 # =============================================================================
-# Application Metadata (for Windows resources)
+# Application Metadata
 # =============================================================================
 set(APP_PRODUCT_NAME "Gemini Watermark Tool")
 set(APP_DESCRIPTION "Add/Remove Gemini-style visible watermarks")
@@ -51,6 +51,33 @@ if(MSVC)
     # Release optimizations
     set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} /O2 /GL /Gy")
     set(CMAKE_EXE_LINKER_FLAGS_RELEASE "${CMAKE_EXE_LINKER_FLAGS_RELEASE} /LTCG /OPT:REF /OPT:ICF")
+endif()
+
+# =============================================================================
+# macOS/Clang Configuration
+# =============================================================================
+if(APPLE)
+    # macOS minimum deployment target
+    set(CMAKE_OSX_DEPLOYMENT_TARGET "11.0" CACHE STRING "Minimum macOS version")
+
+    # Support both Intel and Apple Silicon
+    set(CMAKE_OSX_ARCHITECTURES "x86_64;arm64" CACHE STRING "Build architectures")
+
+    # Compiler warnings
+    add_compile_options(-Wall -Wextra -Wpedantic)
+
+    # Release optimizations
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
+
+    # Link against macOS frameworks if needed
+    find_library(COREFOUNDATION_LIBRARY CoreFoundation)
+    if(COREFOUNDATION_LIBRARY)
+        message(STATUS "Found CoreFoundation: ${COREFOUNDATION_LIBRARY}")
+    endif()
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    # Linux/Unix with Clang or GCC
+    add_compile_options(-Wall -Wextra -Wpedantic)
+    set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O3 -DNDEBUG")
 endif()
 
 
@@ -109,9 +136,17 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE
 install(TARGETS ${PROJECT_NAME} DESTINATION bin)
 
 message(STATUS "")
-message(STATUS "=== Sudoku Solver Configuration ===")
+message(STATUS "=== Gemini Watermark Tool Configuration ===")
 message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "C++ Standard: ${CMAKE_CXX_STANDARD}")
 message(STATUS "OpenCV: ${OpenCV_VERSION}")
-message(STATUS "===================================")
+if(APPLE)
+    message(STATUS "Platform: macOS (${CMAKE_OSX_ARCHITECTURES})")
+    message(STATUS "Deployment Target: ${CMAKE_OSX_DEPLOYMENT_TARGET}")
+elseif(WIN32)
+    message(STATUS "Platform: Windows")
+else()
+    message(STATUS "Platform: ${CMAKE_SYSTEM_NAME}")
+endif()
+message(STATUS "=============================================")
 

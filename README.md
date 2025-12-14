@@ -24,6 +24,7 @@ Download the latest release from the [Releases](https://github.com/allenk/Gemini
 | File | Description |
 |------|-------------|
 | `GeminiWatermarkTool.exe` | Windows x64 executable (standalone) |
+| `GeminiWatermarkTool-macos-universal.zip` | macOS Universal binary (Intel + Apple Silicon) |
 
 ## ⚠️ Disclaimer
 
@@ -50,6 +51,7 @@ Download the latest release from the [Releases](https://github.com/allenk/Gemini
 
 ### Command Line
 
+**Windows:**
 ```bash
 # Simple mode - edit file in-place
 GeminiWatermarkTool.exe watermarked.jpg
@@ -59,6 +61,18 @@ GeminiWatermarkTool.exe -i watermarked.jpg -o clean.jpg
 
 # Batch processing
 GeminiWatermarkTool.exe -i ./input_folder/ -o ./output_folder/
+```
+
+**macOS:**
+```bash
+# Simple mode - edit file in-place
+./GeminiWatermarkTool watermarked.jpg
+
+# Specify output file
+./GeminiWatermarkTool -i watermarked.jpg -o clean.jpg
+
+# Batch processing
+./GeminiWatermarkTool -i ./input_folder/ -o ./output_folder/
 ```
 
 ## Usage
@@ -165,9 +179,76 @@ GeminiWatermarkTool.exe -i image.jpg -o output.jpg -v
 
 ## System Requirements
 
+### Windows
 - **OS**: Windows 10 / 11 (x64)
 - **Runtime**: None required (statically linked)
 - **Disk**: ~15 MB
+
+### macOS
+- **OS**: macOS 11 (Big Sur) or later
+- **Architecture**: Intel (x86_64) or Apple Silicon (arm64)
+- **Runtime**: None required
+- **Disk**: ~20 MB
+
+## Building from Source
+
+### Prerequisites
+
+**macOS:**
+```bash
+# Install Homebrew (if not already installed)
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+
+# Install dependencies
+brew install cmake opencv fmt spdlog cli11
+```
+
+**Windows:**
+- Visual Studio 2022 with C++ workload
+- vcpkg package manager
+
+### Build Instructions
+
+**macOS (using Homebrew):**
+```bash
+# Clone the repository
+git clone https://github.com/allenk/GeminiWatermarkTool.git
+cd GeminiWatermarkTool
+
+# Build using the provided script
+chmod +x scripts/build_macos.sh
+./scripts/build_macos.sh
+
+# Or build manually
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release
+cmake --build . --config Release
+
+# The executable will be at ./build/GeminiWatermarkTool
+```
+
+**macOS (using vcpkg):**
+```bash
+# Clone vcpkg
+git clone https://github.com/microsoft/vcpkg.git
+cd vcpkg && ./bootstrap-vcpkg.sh && cd ..
+
+# Build with vcpkg
+mkdir build && cd build
+cmake .. -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_TOOLCHAIN_FILE=../vcpkg/scripts/buildsystems/vcpkg.cmake
+cmake --build . --config Release
+```
+
+**Windows:**
+```powershell
+# Using vcpkg
+vcpkg install opencv4:x64-windows-static fmt:x64-windows-static cli11:x64-windows-static spdlog:x64-windows-static
+
+mkdir build && cd build
+cmake .. -DCMAKE_TOOLCHAIN_FILE=[vcpkg-root]/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows-static
+cmake --build . --config Release
+```
 
 ## Troubleshooting
 
@@ -186,6 +267,26 @@ GeminiWatermarkTool.exe -i image.jpg -o output.jpg --force-small
 ### "File access denied"
 
 Make sure the output path is writable and the file isn't open in another program.
+
+### macOS: "Cannot be opened because the developer cannot be verified"
+
+This is macOS Gatekeeper protecting you from unidentified developers. To allow the app:
+
+1. Right-click (or Control-click) on `GeminiWatermarkTool`
+2. Select "Open" from the context menu
+3. Click "Open" in the dialog that appears
+
+Or via Terminal:
+```bash
+xattr -d com.apple.quarantine ./GeminiWatermarkTool
+```
+
+### macOS: "Permission denied" when running
+
+Make the file executable:
+```bash
+chmod +x ./GeminiWatermarkTool
+```
 
 ## Limitations
 

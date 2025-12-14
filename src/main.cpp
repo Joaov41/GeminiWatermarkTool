@@ -41,11 +41,14 @@
 
 #ifdef _WIN32
 #include <windows.h>
+#elif defined(__APPLE__) || defined(__linux__)
+#include <unistd.h>
+#include <cstdlib>
 #endif
 
 namespace fs = std::filesystem;
 
-// Enable UTF-8 console output on Windows
+// Enable proper console output (UTF-8 on Windows, ANSI detection on Unix)
 void setup_console() {
 #ifdef _WIN32
     SetConsoleOutputCP(CP_UTF8);
@@ -55,6 +58,15 @@ void setup_console() {
     GetConsoleMode(hOut, &dwMode);
     dwMode |= ENABLE_VIRTUAL_TERMINAL_PROCESSING;
     SetConsoleMode(hOut, dwMode);
+#elif defined(__APPLE__) || defined(__linux__)
+    // macOS and Linux terminals typically support ANSI colors by default
+    // Check if we're running in a terminal that supports colors
+    const char* term = std::getenv("TERM");
+    if (term == nullptr || std::string(term) == "dumb") {
+        // Disable colors for dumb terminals or when TERM is not set
+        // spdlog and fmt will still work, just without colors
+    }
+    // UTF-8 is typically the default on modern macOS/Linux systems
 #endif
 }
 
